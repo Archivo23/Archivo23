@@ -2258,18 +2258,42 @@
         </div>
       `).join('');
     }
-
-    /* =========================================================================
+/* =========================================================================
        SHARED GROUPS WITH CODE & MURAL FEED
        ========================================================================= */
-    function joinGroupInternal(userObj, code) {
-      const gdb = getGroupsDB();
-      if (!gdb[code]) return false;
-      if (!userObj.groupCodes.includes(code)) {
-        userObj.groupCodes.push(code);
+    const GROUPS_DB_KEY = 'archivo23_groups_db_v1';
+
+    function getGroupsDB() {
+      try {
+        return JSON.parse(localStorage.getItem(GROUPS_DB_KEY) || '{}');
+      } catch {
+        return {};
       }
-      if (!gdb[code].members.some(m => m.username === userObj.username)) {
-        gdb[code].members.push({
+    }
+
+    function saveGroupsDB(gdb) {
+      localStorage.setItem(GROUPS_DB_KEY, JSON.stringify(gdb));
+    }
+
+    function joinGroupInternal(userObj, code) {
+      const cleanCode = (code || '').trim().toUpperCase();
+      if (!cleanCode) return false;
+      const gdb = getGroupsDB();
+      if (!gdb[cleanCode]) {
+        gdb[cleanCode] = {
+          code: cleanCode,
+          name: 'Círculo ' + cleanCode,
+          members: [],
+          posts: []
+        };
+      }
+      userObj.groupCodes = userObj.groupCodes || [];
+      if (!userObj.groupCodes.includes(cleanCode)) {
+        userObj.groupCodes.push(cleanCode);
+      }
+      gdb[cleanCode].members = gdb[cleanCode].members || [];
+      if (!gdb[cleanCode].members.some(m => m.username === userObj.username)) {
+        gdb[cleanCode].members.push({
           username: userObj.username,
           name: userObj.name,
           avatar: userObj.avatar
@@ -2279,10 +2303,12 @@
       return true;
     }
 
-    function createGroup(e) {
+    async function createGroup(e) {
       e.preventDefault();
-      const name = document.getElementById('new-group-name').value.trim();
+      const input = document.getElementById('new-group-name');
+      const name = (input?.value || '').trim();
       if (!name) return;
+
       const code = Math.random().toString(36).substring(2, 8).toUpperCase();
       const gdb = getGroupsDB();
       gdb[code] = {
@@ -2292,36 +2318,125 @@
         posts: []
       };
       saveGroupsDB(gdb);
-      currentUser.groupCodes.push(code);
+
+      currentUser.groupCodes = currentUser.groupCodes || [];
+      if (!currentUser.groupCodes.includes(code)) {
+        currentUser.groupCodes.push(code);
+      }
       activeGroupCode = code;
       persistCurrentUser();
-      document.getElementById('new-group-name').value = '';
+
+      if (typeof sb !== 'undefined' && sb) {
+        const { error } = await sb
+          .from('groups')
+          .insert([{ code, name, created_by: currentUser.name || currentUser.username }]);
+        if (error) {
+          console.warn('Aviso al sincronizar grupo en Supabase:', error.message);
+        }
+      }
+
+      input.value = '';
       renderGroupsView();
-      updateDiaryGroupSelect();
-      showToast(`Grupo creado · Código: ${code}`);
+      if (typeof updateDiaryGroupSelect === 'function') updateDiaryGroupSelect();
+      if (typeof showToast === 'function') showToast(`Grupo creado · Código: ${code}`);
     }
 
-    function joinGroup(e) {
+    async function joinGroup(e) {
       e.preventDefault();
-      const code = document.getElementById('join-group-code').value.trim().toUpperCase();
+      const input = document.getElementById('join-group-code');
+      const code = (input?.value || '').trim().toUpperCase();
       if (!code) return;
+
+      let groupName = 'Círculo ' + code;
+      if (typeof sb !== 'undefined' && sb) {
+        const { data } = await sb
+          .from('groups')
+          .select('*')
+          .eq('code', code)
+          .maybeSingle();
+        if (data?.name) groupName = data.name;
+      }
+
       const gdb = getGroupsDB();
       if (!gdb[code]) {
         gdb[code] = {
           code,
-          name: 'Círculo ' + code,
+          name: groupName,
           members: [],
           posts: []
         };
         saveGroupsDB(gdb);
+      } else if (groupName !== 'Círculo ' + code) {
+        gdb[code].name = groupName;
+        saveGroupsDB(gdb);
       }
+
       joinGroupInternal(currentUser, code);
       activeGroupCode = code;
       persistCurrentUser();
-      document.getElementById('join-group-code').value = '';
+      input.value = '';
       renderGroupsView();
-      updateDiaryGroupSelect();
-      showToast(`Unido a ${gdb[code].name}`);
+      if (typeof updateDiaryGroupSelect === 'function') updateDiaryGroupSelect();
+      if (typeof showToast === 'function') showToast(`Unido a ${gdb[code].name}`);
+    }
+
+    // Salir del grupo en tu perfil/dispositivo sin borrarlo para las demás
+    function leaveGroup(code) {
+      const cleanCode = (code || '').trim().toUpperCase();
+      if (!cleanCode) return;
+      if (!confirm('¿Quieres salir de este grupo? Dejará de aparecer en tu lista.')) return;
+
+      currentUser.groupCodes = (currentUser.groupCodes || []).filter(c => c !== cleanCode);
+      persistCurrentUser();
+
+      const gdb = getGroupsDB();
+      if (gdb[cleanCode]?.members) {
+        gdb[cleanCode].members = gdb[cleanCode].members.filter(m => m.username !== currentUser.username);
+        saveGroupsDB(gdb);
+      }
+
+      if (activeGroupCode === cleanCode) {
+        activeGroupCode = currentUser.groupCodes.length ? currentUser.groupCodes[0] : null;
+      }
+
+      renderGroupsView();
+      if (typeof updateDiaryGroupSelect === 'function') updateDiaryGroupSelect();
+      if (typeof showToast === 'function') showToast('Has salido del grupo');
+    }
+
+    // Eliminar el grupo de Supabase (si está conectado) y de tu lista/caché local
+    async function deleteGroup(code) {
+      const cleanCode = (code || '').trim().toUpperCase();
+      if (!cleanCode) return;
+      if (!confirm('¿Seguro que quieres ELIMINAR este grupo y sus publicaciones?')) return;
+
+      if (typeof sb !== 'undefined' && sb) {
+        const { error } = await sb
+          .from('groups')
+          .delete()
+          .eq('code', cleanCode);
+
+        if (error) {
+          console.error('Error eliminando grupo en Supabase:', error);
+          alert('No se pudo eliminar el grupo de Supabase.');
+          return;
+        }
+      }
+
+      const gdb = getGroupsDB();
+      delete gdb[cleanCode];
+      saveGroupsDB(gdb);
+
+      currentUser.groupCodes = (currentUser.groupCodes || []).filter(c => c !== cleanCode);
+      persistCurrentUser();
+
+      if (activeGroupCode === cleanCode) {
+        activeGroupCode = currentUser.groupCodes.length ? currentUser.groupCodes[0] : null;
+      }
+
+      renderGroupsView();
+      if (typeof updateDiaryGroupSelect === 'function') updateDiaryGroupSelect();
+      if (typeof showToast === 'function') showToast('Grupo eliminado');
     }
 
     function selectGroupTab(code) {
@@ -2336,18 +2451,21 @@
       temp.select();
       document.execCommand('copy');
       temp.remove();
-      showToast(`Código ${code} copiado`);
+      if (typeof showToast === 'function') showToast(`Código ${code} copiado`);
     }
 
-    function publishGroupPost(e, code) {
+    async function publishGroupPost(e, code) {
       e.preventDefault();
-      const text = document.getElementById('group-post-text').value.trim();
-      const file = document.getElementById('group-post-photo').files[0];
+      const textEl = document.getElementById('group-post-text');
+      const photoEl = document.getElementById('group-post-photo');
+      const text = (textEl?.value || '').trim().slice(0, 280);
+      const file = photoEl?.files?.[0];
       if (!text && !file) return;
 
-      const savePost = (photoData) => {
+      const savePost = async (photoData) => {
         const gdb = getGroupsDB();
         if (!gdb[code]) return;
+        gdb[code].posts = gdb[code].posts || [];
         gdb[code].posts.unshift({
           id: 'gp-' + Date.now(),
           author: currentUser.name,
@@ -2359,8 +2477,25 @@
           comments: []
         });
         saveGroupsDB(gdb);
+
+        if (typeof sb !== 'undefined' && sb && text) {
+          const { error } = await sb
+            .from('group_posts')
+            .insert([{
+              group_code: code,
+              author_name: currentUser.name || currentUser.username,
+              content: text,
+              image_url: photoData || null
+            }]);
+          if (error) {
+            console.warn('Aviso al guardar publicación en Supabase:', error.message);
+          }
+        }
+
+        if (textEl) textEl.value = '';
+        if (photoEl) photoEl.value = '';
         renderGroupsView();
-        showToast('Publicado en el mural compartido');
+        if (typeof showToast === 'function') showToast('Publicado en el mural compartido');
       };
 
       if (file) {
@@ -2368,13 +2503,13 @@
         reader.onload = () => savePost(reader.result);
         reader.readAsDataURL(file);
       } else {
-        savePost(null);
+        await savePost(null);
       }
     }
 
     function reactGroupPost(code, postId, type) {
       const gdb = getGroupsDB();
-      const post = gdb[code]?.posts.find(p => p.id === postId);
+      const post = gdb[code]?.posts?.find(p => p.id === postId);
       if (post) {
         post.reactions = post.reactions || { heart: 0, spark: 0, flower: 0 };
         post.reactions[type] = (post.reactions[type] || 0) + 1;
@@ -2386,11 +2521,12 @@
     function addGroupComment(e, code, postId) {
       e.preventDefault();
       const input = document.getElementById('comment-input-' + postId);
-      const val = input.value.trim();
+      const val = (input?.value || '').trim();
       if (!val) return;
       const gdb = getGroupsDB();
-      const post = gdb[code]?.posts.find(p => p.id === postId);
+      const post = gdb[code]?.posts?.find(p => p.id === postId);
       if (post) {
+        post.comments = post.comments || [];
         post.comments.push({ author: currentUser.name, text: val });
         saveGroupsDB(gdb);
         renderGroupsView();
@@ -2400,8 +2536,9 @@
     function updateDiaryGroupSelect() {
       const gdb = getGroupsDB();
       const select = document.getElementById('diary-group-select');
+      if (!select) return;
       select.innerHTML = `<option value="private">Mi archivo privado</option>` +
-        (currentUser.groupCodes || []).map(code => {
+        (currentUser?.groupCodes || []).map(code => {
           const g = gdb[code];
           return g ? `<option value="${escapeHTML(code)}">${escapeHTML(g.name)} (${escapeHTML(code)})</option>` : '';
         }).join('');
@@ -2409,10 +2546,15 @@
 
     function renderGroupsView() {
       const gdb = getGroupsDB();
-      const codes = (currentUser.groupCodes || []).filter(c => gdb[c]);
+      const codes = (currentUser?.groupCodes || []).filter(c => gdb[c]);
+      const tabsBar = document.getElementById('group-tabs-bar');
+      const board = document.getElementById('active-group-board');
+
       if (!codes.length) {
-        document.getElementById('group-tabs-bar').innerHTML = '';
-        document.getElementById('active-group-board').innerHTML = `<p class="font-mono-ed text-xs text-[var(--ink-muted)] text-center py-6">Crea un grupo o únete con un código arriba.</p>`;
+        if (tabsBar) tabsBar.innerHTML = '';
+        if (board) {
+          board.innerHTML = `<p class="font-mono-ed text-xs text-[var(--ink-muted)] text-center py-6">Crea un grupo o únete con un código arriba.</p>`;
+        }
         return;
       }
 
@@ -2420,18 +2562,22 @@
         activeGroupCode = codes[0];
       }
 
-      document.getElementById('group-tabs-bar').innerHTML = codes.map(c => {
-        const g = gdb[c];
-        const active = c === activeGroupCode;
-        return `
-          <button type="button" onclick="selectGroupTab('${c}')" class="aura-btn px-4 py-2 font-mono-ed text-xs font-bold" style="${active ? 'background: linear-gradient(120deg, var(--c1), var(--c2)); color:#242129;' : 'background: rgba(255,255,255,0.8); color:#242129;'}">
-            ${escapeHTML(g.name)} · ${escapeHTML(c)}
-          </button>
-        `;
-      }).join('');
+      if (tabsBar) {
+        tabsBar.innerHTML = codes.map(c => {
+          const g = gdb[c];
+          const active = c === activeGroupCode;
+          return `
+            <button type="button" onclick="selectGroupTab('${c}')" class="aura-btn px-4 py-2 font-mono-ed text-xs font-bold" style="${active ? 'background: linear-gradient(120deg, var(--c1), var(--c2)); color:#242129;' : 'background: rgba(255,255,255,0.8); color:#242129;'}">
+              ${escapeHTML(g.name)} · ${escapeHTML(c)}
+            </button>
+          `;
+        }).join('');
+      }
 
       const grp = gdb[activeGroupCode];
-      document.getElementById('active-group-board').innerHTML = `
+      if (!board || !grp) return;
+
+      board.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-[var(--border-soft)]">
           <div>
             <div class="flex items-center gap-2">
@@ -2441,21 +2587,21 @@
             <h3 class="font-serif-ed italic text-3xl sm:text-4xl mt-1">${escapeHTML(grp.name)}</h3>
           </div>
 
-          <div class="flex items-center gap-2.5 flex-wrap">
-            ${grp.members.map(m => `
-              <div class="flex flex-col items-center" title="${escapeHTML(m.name)}">
-                <div class="w-12 h-12">${renderAvatarSVG(m.avatar, 'grp')}</div>
-                <span class="font-mono-ed text-[10px] mt-0.5">${escapeHTML(m.name)}</span>
-              </div>
-            `).join('')}
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="leaveGroup('${escapeHTML(grp.code)}')" class="aura-btn px-3 py-1.5 font-mono-ed text-xs font-bold" style="background: rgba(255,255,255,0.85); color: #242129;">
+              Salir
+            </button>
+            <button type="button" onclick="deleteGroup('${escapeHTML(grp.code)}')" class="aura-btn px-3 py-1.5 font-mono-ed text-xs font-bold" style="background: #FEE2E2; color: #991B1B;">
+              Eliminar
+            </button>
           </div>
         </div>
 
         <form onsubmit="publishGroupPost(event, '${escapeHTML(grp.code)}')" class="aura-card-inner p-4 text-[#242129] mb-6 space-y-2.5">
-          <input type="text" id="group-post-text" placeholder="Comparte una foto, un pensamiento o un momento con el grupo..." class="w-full px-3.5 py-2 rounded-xl bg-gray-50 border border-black/10 text-sm focus:outline-none" />
+          <input type="text" id="group-post-text" maxlength="280" placeholder="Comparte una foto o un pensamiento breve (máx. 280 caracteres)..." class="w-full px-3.5 py-2 rounded-xl bg-gray-50 border border-black/10 text-sm focus:outline-none" />
           <div class="flex flex-wrap items-center justify-between gap-2">
             <label class="aura-btn px-3.5 py-1.5 bg-gray-100 font-mono-ed text-[11px] font-bold cursor-pointer flex items-center gap-1.5">
-              <span class="w-4 h-4">${ICONS.camera}</span> Añadir foto
+              <span class="w-4 h-4">${typeof ICONS !== 'undefined' && ICONS.camera ? ICONS.camera : ''}</span> Añadir foto
               <input type="file" id="group-post-photo" accept="image/*" class="hidden" />
             </label>
             <button type="submit" class="aura-btn px-4 py-1.5 font-mono-ed text-xs font-bold" style="background: linear-gradient(120deg, var(--c1), var(--c3)); color:#242129;">
@@ -2465,7 +2611,7 @@
         </form>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          ${grp.posts.length ? grp.posts.map(p => {
+          ${(grp.posts && grp.posts.length) ? grp.posts.map(p => {
             const r = p.reactions || { heart: 0, spark: 0, flower: 0 };
             return `
               <div class="aura-card-inner p-4 text-[#242129] flex flex-col justify-between space-y-3">
@@ -2476,19 +2622,18 @@
                   </div>
                   ${p.photo ? `<div class="soft-polaroid mb-2.5"><img src="${p.photo}" class="w-full h-44 object-cover rounded-xl" /></div>` : ''}
                   ${p.text ? `<p class="text-sm leading-relaxed">${escapeHTML(p.text)}</p>` : ''}
-                  ${p.audio ? `<audio controls src="${p.audio}" class="w-full h-8 mt-2"></audio>` : ''}
                 </div>
 
                 <div class="pt-2.5 border-t border-black/10 space-y-2">
                   <div class="flex items-center gap-2">
                     <button type="button" onclick="reactGroupPost('${escapeHTML(grp.code)}', '${p.id}', 'heart')" class="aura-btn px-2.5 py-1 bg-pink-50 flex items-center gap-1 font-mono-ed text-[11px]">
-                      <span class="w-3.5 h-3.5 text-[#D94E8A]">${ICONS.heart}</span> ${r.heart || 0}
+                      <span class="w-3.5 h-3.5 text-[#D94E8A]">${typeof ICONS !== 'undefined' && ICONS.heart ? ICONS.heart : '♥'}</span> ${r.heart || 0}
                     </button>
                     <button type="button" onclick="reactGroupPost('${escapeHTML(grp.code)}', '${p.id}', 'spark')" class="aura-btn px-2.5 py-1 bg-amber-50 flex items-center gap-1 font-mono-ed text-[11px]">
-                      <span class="w-3.5 h-3.5 text-[#C79816]">${ICONS.spark}</span> ${r.spark || 0}
+                      <span class="w-3.5 h-3.5 text-[#C79816]">${typeof ICONS !== 'undefined' && ICONS.spark ? ICONS.spark : '✦'}</span> ${r.spark || 0}
                     </button>
                     <button type="button" onclick="reactGroupPost('${escapeHTML(grp.code)}', '${p.id}', 'flower')" class="aura-btn px-2.5 py-1 bg-sky-50 flex items-center gap-1 font-mono-ed text-[11px]">
-                      <span class="w-3.5 h-3.5 text-[#3B82C4]">${ICONS.flower}</span> ${r.flower || 0}
+                      <span class="w-3.5 h-3.5 text-[#3B82C4]">${typeof ICONS !== 'undefined' && ICONS.flower ? ICONS.flower : '❀'}</span> ${r.flower || 0}
                     </button>
                   </div>
 
@@ -2511,7 +2656,6 @@
         </div>
       `;
     }
-
     /* =========================================================================
        CREATOR CONTROL PANEL (PIN 2723)
        ========================================================================= */
