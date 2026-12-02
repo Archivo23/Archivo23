@@ -2448,17 +2448,6 @@
       const text = (textEl?.value || '').trim().slice(0, 280);
       const file = photoEl?.files?.[0];
       if (!text && !file) return;
-      if (file) {
-        const maxBytes = 750 * 1024; // 750 KB (puedes subirlo a 1024 * 1024 para 1 MB)
-        if (file.size > maxBytes) {
-          alert('Esa foto pesa demasiado para el grupo. Prueba con una más ligera (máx. 750 KB).');
-          if (photoEl) photoEl.value = '';
-          return;
-        }
-        const reader = new FileReader();
-        reader.onload = () => savePost(reader.result);
-        reader.readAsDataURL(file);
-      }
 
       const savePost = async (photoData) => {
         const gdb = getGroupsDB();
@@ -2493,10 +2482,17 @@
         if (textEl) textEl.value = '';
         if (photoEl) photoEl.value = '';
         renderGroupsView();
+        if (typeof updateDiaryGroupSelect === 'function') updateDiaryGroupSelect();
         if (typeof showToast === 'function') showToast('Publicado en el mural compartido');
       };
 
       if (file) {
+        const maxBytes = 750 * 1024; // 750 KB (ajusta el número si quieres otro límite)
+        if (file.size > maxBytes) {
+          alert('Esa foto pesa demasiado para el grupo. Prueba con una más ligera (máx. 750 KB).');
+          if (photoEl) photoEl.value = '';
+          return;
+        }
         const reader = new FileReader();
         reader.onload = () => savePost(reader.result);
         reader.readAsDataURL(file);
