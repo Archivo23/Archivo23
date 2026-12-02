@@ -271,9 +271,6 @@
         <button type="button" onclick="openInstallModal()" class="hover:text-[var(--ink)] flex items-center gap-1.5">
           <span class="w-4 h-4 inline-block" id="icon-install-auth"></span> Instalar app en móvil
         </button>
-        <button type="button" onclick="demoQuickLogin()" class="font-bold text-[var(--ink)] underline decoration-dotted">
-          Probar perfil demo
-        </button>
       </div>
     </div>
   </div>
@@ -1291,16 +1288,6 @@
         }
         loginUser(db[username]);
       }
-    }
-
-    function demoQuickLogin() {
-      ensureDefaultCircle();
-      const db = getUsersDB();
-      if (!db['demo']) {
-        db['demo'] = createDefaultUser('demo', 'Nora', 'demo', true);
-        saveUsersDB(db);
-      }
-      loginUser(db['demo']);
     }
 
     function loginUser(userObj) {
@@ -2461,6 +2448,17 @@
       const text = (textEl?.value || '').trim().slice(0, 280);
       const file = photoEl?.files?.[0];
       if (!text && !file) return;
+      if (file) {
+        const maxBytes = 750 * 1024; // 750 KB (puedes subirlo a 1024 * 1024 para 1 MB)
+        if (file.size > maxBytes) {
+          alert('Esa foto pesa demasiado para el grupo. Prueba con una más ligera (máx. 750 KB).');
+          if (photoEl) photoEl.value = '';
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => savePost(reader.result);
+        reader.readAsDataURL(file);
+      }
 
       const savePost = async (photoData) => {
         const gdb = getGroupsDB();
