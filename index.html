@@ -2441,6 +2441,36 @@
       if (typeof showToast === 'function') showToast(`Código ${code} copiado`);
     }
 
+    function clearGroupPhotoPreview() {
+      const photoEl = document.getElementById('group-post-photo');
+      const box = document.getElementById('group-photo-preview-box');
+      const img = document.getElementById('group-photo-preview-img');
+      if (photoEl) photoEl.value = '';
+      if (img) img.src = '';
+      if (box) box.classList.add('hidden');
+    }
+
+    function bindGroupPhotoPreview() {
+      const photoEl = document.getElementById('group-post-photo');
+      const box = document.getElementById('group-photo-preview-box');
+      const img = document.getElementById('group-photo-preview-img');
+      if (!photoEl || !box || !img) return;
+
+      photoEl.onchange = () => {
+        const file = photoEl.files?.[0];
+        if (!file) {
+          clearGroupPhotoPreview();
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          img.src = reader.result;
+          box.classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+      };
+    }
+
     async function publishGroupPost(e, code) {
       e.preventDefault();
       const textEl = document.getElementById('group-post-text');
@@ -2480,7 +2510,7 @@
         }
 
         if (textEl) textEl.value = '';
-        if (photoEl) photoEl.value = '';
+        clearGroupPhotoPreview();
         renderGroupsView();
         if (typeof updateDiaryGroupSelect === 'function') updateDiaryGroupSelect();
         if (typeof showToast === 'function') showToast('Publicado en el mural compartido');
@@ -2490,7 +2520,7 @@
         const maxBytes = 750 * 1024; // 750 KB (ajusta el número si quieres otro límite)
         if (file.size > maxBytes) {
           alert('Esa foto pesa demasiado para el grupo. Prueba con una más ligera (máx. 750 KB).');
-          if (photoEl) photoEl.value = '';
+          clearGroupPhotoPreview();
           return;
         }
         const reader = new FileReader();
@@ -2499,6 +2529,34 @@
       } else {
         await savePost(null);
       }
+    }
+
+    async function deleteGroupPost(code, postId) {
+      const cleanCode = (code || '').trim().toUpperCase();
+      if (!cleanCode || !postId) return;
+      if (!confirm('¿Quieres borrar esta publicación del grupo?')) return;
+
+      const gdb = getGroupsDB();
+      const targetPost = gdb[cleanCode]?.posts?.find(p => p.id === postId);
+
+      if (gdb[cleanCode]?.posts) {
+        gdb[cleanCode].posts = gdb[cleanCode].posts.filter(p => p.id !== postId);
+        saveGroupsDB(gdb);
+      }
+
+      if (typeof sb !== 'undefined' && sb && targetPost?.text) {
+        const { error } = await sb
+          .from('group_posts')
+          .delete()
+          .eq('group_code', cleanCode)
+          .eq('content', targetPost.text);
+        if (error) {
+          console.warn('Aviso al borrar publicación en Supabase:', error.message);
+        }
+      }
+
+      renderGroupsView();
+      if (typeof showToast === 'function') showToast('Publicación borrada');
     }
 
     function reactGroupPost(code, postId, type) {
@@ -2602,6 +2660,15 @@
               Publicar en mural
             </button>
           </div>
+
+          <div id="group-photo-preview-box" class="hidden pt-2">
+            <div class="inline-flex flex-col items-start gap-1.5">
+              <img id="group-photo-preview-img" src="" alt="Previsualización" class="h-28 w-auto rounded-xl object-cover border border-black/15" />
+              <button type="button" onclick="clearGroupPhotoPreview()" class="aura-btn px-2 py-0.5 text-[11px] font-mono-ed font-bold bg-white text-[#242129]">
+                ✕ Quitar foto
+              </button>
+            </div>
+          </div>
         </form>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -2610,9 +2677,14 @@
             return `
               <div class="aura-card-inner p-4 text-[#242129] flex flex-col justify-between space-y-3">
                 <div>
-                  <div class="flex items-center justify-between mb-2">
-                    <span class="font-mono-ed text-xs font-bold">${escapeHTML(p.author)}</span>
-                    <span class="font-mono-ed text-[10px] text-[#696373]">${escapeHTML(p.dateLabel)}</span>
+                  <div class="flex items-start justify-between gap-2 mb-2">
+                    <div>
+                      <span class="font-mono-ed text-xs font-bold block">${escapeHTML(p.author)}</span>
+                      <span class="font-mono-ed text-[10px] text-[#696373]">${escapeHTML(p.dateLabel)}</span>
+                    </div>
+                    <button type="button" onclick="deleteGroupPost('${escapeHTML(grp.code)}', '${p.id}')" title="Borrar publicación" aria-label="Borrar publicación" class="font-mono-ed text-xs font-bold leading-none px-2 py-1 rounded-lg hover:bg-red-50 text-[#696373] hover:text-[#991B1B] transition">
+                      ✕
+                    </button>
                   </div>
                   ${p.photo ? `<div class="soft-polaroid mb-2.5"><img src="${p.photo}" class="w-full h-44 object-cover rounded-xl" /></div>` : ''}
                   ${p.text ? `<p class="text-sm leading-relaxed">${escapeHTML(p.text)}</p>` : ''}
@@ -2649,6 +2721,8 @@
           }).join('') : `<p class="md:col-span-2 font-mono-ed text-xs text-[#696373] text-center py-4">Aún no hay publicaciones en este mural.</p>`}
         </div>
       `;
+
+      bindGroupPhotoPreview();
     }
     /* =========================================================================
        CREATOR CONTROL PANEL (PIN 2723)
