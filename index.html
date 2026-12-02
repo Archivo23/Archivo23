@@ -1121,11 +1121,11 @@
       saveUsersDB(db);
     }
 
-    /* =========================================================================
+/* =========================================================================
        DYNAMIC PWA MANIFEST & SVG FRUIT/AURA ICON
        ========================================================================= */
     function setupDynamicPWA() {
-      const pwaIconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><radialGradient id="g" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#F9EA9A"/><stop offset="55%" stop-color="#F7B5D1"/><stop offset="100%" stop-color="#A8D4F5"/></radialGradient></defs><rect width="120" height="120" rx="28" fill="#FCF9F4"/><path d="M60 22 C82 16 98 34 94 60 C90 84 70 96 60 93 C50 96 30 84 26 60 C22 34 38 16 60 22 Z" fill="url(#g)"/><path d="M60 22 Q68 10 80 15 Q70 24 60 22 Z" fill="#9AB028"/><circle cx="60" cy="60" r="20" fill="#FCF9F4"/><ellipse cx="54" cy="59" rx="3" ry="4.5" fill="#242129"/><ellipse cx="66" cy="59" rx="3" ry="4.5" fill="#242129"/><path d="M56 67 Q60 70 64 67" fill="none" stroke="#242129" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+      const pwaIconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140"><defs><radialGradient id="g" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#F9EA9A"/><stop offset="55%" stop-color="#F7B5D1"/><stop offset="100%" stop-color="#A8D4F5"/></radialGradient></defs><rect width="140" height="140" rx="32" fill="#FCF9F4"/><g transform="translate(70, 70) scale(1.38) translate(-60, -58)"><path d="M60 22 C82 16 98 34 94 60 C90 84 70 96 60 93 C50 96 30 84 26 60 C22 34 38 16 60 22 Z" fill="url(#g)"/><path d="M60 22 Q68 10 80 15 Q70 24 60 22 Z" fill="#9AB028"/><circle cx="60" cy="60" r="21" fill="#FCF9F4"/><ellipse cx="53.5" cy="59" rx="3.2" ry="4.8" fill="#242129"/><ellipse cx="66.5" cy="59" rx="3.2" ry="4.8" fill="#242129"/><path d="M55.5 67.5 Q60 71 64.5 67.5" fill="none" stroke="#242129" stroke-width="2.5" stroke-linecap="round"/></g></svg>`;
       const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(pwaIconSvg);
       document.getElementById('pwa-icon').href = iconUrl;
 
@@ -1146,21 +1146,6 @@
         document.getElementById('btn-native-install').classList.remove('hidden');
       });
     }
-
-    function openInstallModal() {
-      document.getElementById('install-modal').classList.remove('hidden');
-    }
-    function closeInstallModal() {
-      document.getElementById('install-modal').classList.add('hidden');
-    }
-    async function triggerNativePWAInstall() {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      closeInstallModal();
-    }
-
     /* =========================================================================
        AUTHENTICATION & USER CREATION
        ========================================================================= */
