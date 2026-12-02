@@ -141,6 +141,17 @@
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(36, 33, 41, 0.2); border-radius: 999px; }
+    
+    html[data-dark-bg="1"] body,
+    html[data-dark-bg="1"] h1,
+    html[data-dark-bg="1"] h2,
+    html[data-dark-bg="1"] h3,
+    html[data-dark-bg="1"] h4,
+    html[data-dark-bg="1"] p,
+    html[data-dark-bg="1"] span,
+    html[data-dark-bg="1"] label {
+      color: var(--ink) !important;
+    }
   </style>
 </head>
 <body class="pb-28">
@@ -1628,6 +1639,7 @@ function isColorDark(hex) {
       const dark = isColorDark(bgHex);
       document.documentElement.style.setProperty('--ink', dark ? '#F7F4EE' : '#23201E');
       document.documentElement.style.setProperty('--ink-muted', dark ? '#C8C1B8' : '#6E6761');
+      document.documentElement.dataset.darkBg = dark ? '1' : '0';
     }
     
     function applyUserPalette() {
