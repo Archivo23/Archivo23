@@ -142,21 +142,25 @@
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(36, 33, 41, 0.2); border-radius: 999px; }
     
-/* 1. Textos sobre fondo oscuro: forzar tinta clara con !important */
-    html[data-dark-bg="1"] .zine-shell,
+/* 1. Textos principales y de apoyo cuando el fondo general es oscuro */
     html[data-dark-bg="1"] .zine-shell h1,
     html[data-dark-bg="1"] .zine-shell h2,
     html[data-dark-bg="1"] .zine-shell h3,
     html[data-dark-bg="1"] .zine-shell h4,
     html[data-dark-bg="1"] .zine-shell p,
     html[data-dark-bg="1"] .zine-shell label,
-    html[data-dark-bg="1"] .zine-shell span,
-    html[data-dark-bg="1"] .zine-shell div,
     html[data-dark-bg="1"] .zine-shell small {
-      color: #FAF8F3 !important;
+      color: var(--ink-muted, #E6E1D6);
     }
 
-    /* 2. Cajas claras, tarjetas claras, inputs y botones claros: mantener tinta oscura */
+    html[data-dark-bg="1"] .zine-shell h1,
+    html[data-dark-bg="1"] .zine-shell h2,
+    html[data-dark-bg="1"] .zine-shell h3,
+    html[data-dark-bg="1"] .zine-shell h4 {
+      color: #FAF8F3;
+    }
+
+    /* 2. Cajas claras, tarjetas claras, inputs, selectores y botones claros: tinta oscura */
     html[data-dark-bg="1"] .bg-white,
     html[data-dark-bg="1"] .bg-white *,
     html[data-dark-bg="1"] .bg-\[\#F4EFE6\],
@@ -171,11 +175,11 @@
       color: #181816 !important;
     }
 
-    /* 3. Botones claros o neutros vs botones de color fuerte */
     html[data-dark-bg="1"] button {
-      color: #181816 !important;
+      color: #181816;
     }
 
+    /* 3. Botones o cajas de color oscuro / acento: letra blanca */
     html[data-dark-bg="1"] button[style*="background-color: var(--c1)"],
     html[data-dark-bg="1"] button[style*="background-color: var(--c2)"],
     html[data-dark-bg="1"] .bg-\[\#181816\],
@@ -184,7 +188,7 @@
     html[data-dark-bg="1"] .bg-\[\#23201E\] * {
       color: #FFFFFF !important;
     }
-  </style>
+
   </style>
 </head>
 <body class="pb-28">
@@ -1654,10 +1658,10 @@
       if (changed) saveGroupsDB(gdb);
     }
 
-    /* =========================================================================
+   /* =========================================================================
        PALETTE & ARTWORK PERSONALIZATION
        ========================================================================= */
-function isColorDark(hex) {
+    function isColorDark(hex) {
       if (!hex) return false;
       const clean = hex.replace('#', '').trim();
       if (clean.length !== 6) return false;
@@ -1670,11 +1674,11 @@ function isColorDark(hex) {
 
     function syncInkWithBg(bgHex) {
       const dark = isColorDark(bgHex);
-      document.documentElement.style.setProperty('--ink', dark ? '#F7F4EE' : '#23201E');
-      document.documentElement.style.setProperty('--ink-muted', dark ? '#C8C1B8' : '#6E6761');
+      document.documentElement.style.setProperty('--ink', dark ? '#F7F4EE' : '#242129');
+      document.documentElement.style.setProperty('--ink-muted', dark ? '#C8C1B8' : '#696373');
       document.documentElement.dataset.darkBg = dark ? '1' : '0';
     }
-    
+
     function applyUserPalette() {
       const presetKey = currentUser.themePreset || 'risografia';
       const p = THEME_PRESETS[presetKey] || THEME_PRESETS.risografia;
@@ -1750,6 +1754,24 @@ function isColorDark(hex) {
       showToast(enabled ? 'Seguimiento menstrual activado' : 'Modo agenda limpia activado');
     }
 
+    /* =========================================================================
+       NAVIGATION
+       ========================================================================= */
+    function switchView(view) {
+      ['diario', 'agenda', 'grupos', 'estudio'].forEach(v => {
+        document.getElementById('view-' + v).classList.toggle('hidden', v !== view);
+        const btn = document.getElementById('nav-' + v);
+        btn.style.cssText = v === view
+          ? 'background: linear-gradient(120deg, var(--c1), var(--c2)); color: #242129;'
+          : 'background: var(--bg-card-solid); color: var(--ink);';
+      });
+      if (view === 'agenda') {
+        renderCalendar();
+        if (currentUser.cycleEnabled) renderCycleTracker();
+      }
+      if (view === 'grupos') renderGroupsView();
+      if (view === 'estudio') renderStudioUI();
+    }
     /* =========================================================================
        NAVIGATION
        ========================================================================= */
