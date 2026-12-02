@@ -142,34 +142,46 @@
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(36, 33, 41, 0.2); border-radius: 999px; }
     
-/* Textos claros cuando el fondo general es oscuro */
+/* 1. Textos sobre fondo oscuro: forzar tinta clara con !important */
     html[data-dark-bg="1"] .zine-shell,
     html[data-dark-bg="1"] .zine-shell h1,
     html[data-dark-bg="1"] .zine-shell h2,
     html[data-dark-bg="1"] .zine-shell h3,
     html[data-dark-bg="1"] .zine-shell h4,
     html[data-dark-bg="1"] .zine-shell p,
-    html[data-dark-bg="1"] .zine-shell label {
-      color: #FAF8F3;
+    html[data-dark-bg="1"] .zine-shell label,
+    html[data-dark-bg="1"] .zine-shell span,
+    html[data-dark-bg="1"] .zine-shell div,
+    html[data-dark-bg="1"] .zine-shell small {
+      color: #FAF8F3 !important;
     }
 
-    /* Superficies claras, botones claros, inputs y días claros: mantener tinta oscura */
+    /* 2. Cajas claras, tarjetas claras, inputs y botones claros: mantener tinta oscura */
     html[data-dark-bg="1"] .bg-white,
+    html[data-dark-bg="1"] .bg-white *,
     html[data-dark-bg="1"] .bg-\[\#F4EFE6\],
+    html[data-dark-bg="1"] .bg-\[\#F4EFE6\] *,
     html[data-dark-bg="1"] .bg-\[\#FCF9F4\],
+    html[data-dark-bg="1"] .bg-\[\#FCF9F4\] *,
     html[data-dark-bg="1"] .bg-\[\#FAF8F3\],
+    html[data-dark-bg="1"] .bg-\[\#FAF8F3\] *,
     html[data-dark-bg="1"] input,
     html[data-dark-bg="1"] select,
-    html[data-dark-bg="1"] textarea,
-    html[data-dark-bg="1"] button {
-      color: #181816;
+    html[data-dark-bg="1"] textarea {
+      color: #181816 !important;
     }
 
-    /* Excepción: botones o tarjetas oscuras/acento que sí llevan letra blanca */
+    /* 3. Botones claros o neutros vs botones de color fuerte */
+    html[data-dark-bg="1"] button {
+      color: #181816 !important;
+    }
+
+    html[data-dark-bg="1"] button[style*="background-color: var(--c1)"],
+    html[data-dark-bg="1"] button[style*="background-color: var(--c2)"],
     html[data-dark-bg="1"] .bg-\[\#181816\],
+    html[data-dark-bg="1"] .bg-\[\#181816\] *,
     html[data-dark-bg="1"] .bg-\[\#23201E\],
-    html[data-dark-bg="1"] [style*="background-color: var(--c1)"],
-    html[data-dark-bg="1"] [style*="background-color: var(--c2)"] {
+    html[data-dark-bg="1"] .bg-\[\#23201E\] * {
       color: #FFFFFF !important;
     }
   </style>
