@@ -142,7 +142,7 @@
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(36, 33, 41, 0.2); border-radius: 999px; }
     
-/* Solo aclarar textos sobre fondo oscuro cuando NO están dentro de cajas/botones claros */
+/* Textos claros cuando el fondo general es oscuro */
     html[data-dark-bg="1"] .zine-shell,
     html[data-dark-bg="1"] .zine-shell h1,
     html[data-dark-bg="1"] .zine-shell h2,
@@ -153,24 +153,26 @@
       color: #FAF8F3;
     }
 
-    /* Tarjetas o pastillas claras seleccionadas: mantener texto oscuro legible */
+    /* Superficies claras, botones claros, inputs y días claros: mantener tinta oscura */
     html[data-dark-bg="1"] .bg-white,
-    html[data-dark-bg="1"] .bg-\[\#FAF8F3\],
-    html[data-dark-bg="1"] .bg-\[\#FCF9F4\],
     html[data-dark-bg="1"] .bg-\[\#F4EFE6\],
-    html[data-dark-bg="1"] [class*="bg-white"],
+    html[data-dark-bg="1"] .bg-\[\#FCF9F4\],
+    html[data-dark-bg="1"] .bg-\[\#FAF8F3\],
     html[data-dark-bg="1"] input,
     html[data-dark-bg="1"] select,
-    html[data-dark-bg="1"] textarea {
+    html[data-dark-bg="1"] textarea,
+    html[data-dark-bg="1"] button {
       color: #181816;
     }
 
-    /* Botones con color de acento o barra inferior */
-    html[data-dark-bg="1"] .bottom-dock,
-    html[data-dark-bg="1"] .bottom-dock span,
-    html[data-dark-bg="1"] .bottom-dock button {
-      color: #181816;
+    /* Excepción: botones o tarjetas oscuras/acento que sí llevan letra blanca */
+    html[data-dark-bg="1"] .bg-\[\#181816\],
+    html[data-dark-bg="1"] .bg-\[\#23201E\],
+    html[data-dark-bg="1"] [style*="background-color: var(--c1)"],
+    html[data-dark-bg="1"] [style*="background-color: var(--c2)"] {
+      color: #FFFFFF !important;
     }
+  </style>
   </style>
 </head>
 <body class="pb-28">
