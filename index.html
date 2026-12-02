@@ -142,15 +142,26 @@
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(36, 33, 41, 0.2); border-radius: 999px; }
     
-    html[data-dark-bg="1"] body,
+   html[data-dark-bg="1"] body,
     html[data-dark-bg="1"] h1,
     html[data-dark-bg="1"] h2,
     html[data-dark-bg="1"] h3,
     html[data-dark-bg="1"] h4,
     html[data-dark-bg="1"] p,
     html[data-dark-bg="1"] span,
-    html[data-dark-bg="1"] label {
-      color: var(--ink) !important;
+    html[data-dark-bg="1"] label,
+    html[data-dark-bg="1"] div,
+    html[data-dark-bg="1"] small,
+    html[data-dark-bg="1"] strong {
+      color: #FAF8F3;
+    }
+
+    /* Mantener contraste en botones o cajas claras que tengan fondo claro explícito */
+    html[data-dark-bg="1"] .bg-white,
+    html[data-dark-bg="1"] .bg-\[\#FAF8F3\],
+    html[data-dark-bg="1"] .bg-\[\#FCF9F4\],
+    html[data-dark-bg="1"] [class*="bg-white"] {
+      color: #181816;
     }
   </style>
 </head>
