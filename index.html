@@ -307,7 +307,7 @@
           <span class="w-4 h-4" id="icon-header-install"></span>
           <span class="hidden sm:inline">App</span>
         </button>
-        <button type="button" onclick="openCreatorPanel()" class="aura-btn px-3 py-2 bg-white/80 text-[#242129] font-mono-ed text-[11px] font-bold flex items-center gap-1.5" title="Panel de Creadora (PIN 1234)">
+        <button type="button" onclick="openCreatorPanel()" class="aura-btn px-3 py-2 bg-white/80 text-[#242129] font-mono-ed text-[11px] font-bold flex items-center gap-1.5" title="Panel de Creadora">
           <span class="w-4 h-4" id="icon-header-cms"></span>
           <span class="hidden sm:inline">Creadora</span>
         </button>
@@ -859,7 +859,7 @@
   </div>
 
   <!-- =========================================================================
-       MODAL 2: CREATOR CONTROL PANEL (PIN 1234)
+       MODAL 2: CREATOR CONTROL PANEL (PIN 2723)
        ========================================================================= -->
   <div id="creator-modal" class="hidden fixed inset-0 bg-black/45 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="aura-card w-full max-w-xl p-6 bg-[#FCF9F4] text-[#242129] max-h-[90vh] overflow-y-auto">
@@ -873,8 +873,8 @@
 
       <!-- PIN Gate -->
       <div id="creator-pin-gate" class="space-y-3">
-        <p class="text-xs text-[#696373]">Introduce el PIN de creadora para editar los títulos de la app, las preguntas nocturnas y las recomendaciones de cada fase del ciclo (PIN inicial: <strong class="font-mono-ed text-[#242129]">1234</strong>).</p>
-        <input type="password" id="creator-pin-input" maxlength="8" placeholder="1234" class="w-full px-4 py-2.5 rounded-2xl bg-white border border-black/15 font-mono-ed text-center text-lg" />
+        <p class="text-xs text-[#696373]">Introduce el PIN de creadora para editar los títulos de la app, las preguntas nocturnas y las recomendaciones de cada fase del ciclo (PIN inicial: <strong class="font-mono-ed text-[#242129]">2723</strong>).</p>
+        <input type="password" id="creator-pin-input" maxlength="8" placeholder="2723" class="w-full px-4 py-2.5 rounded-2xl bg-white border border-black/15 font-mono-ed text-center text-lg" />
         <p id="creator-pin-error" class="hidden text-xs font-mono-ed text-[#B83256]">PIN incorrecto.</p>
         <button type="button" onclick="verifyCreatorPin()" class="aura-btn w-full py-2.5 font-mono-ed text-xs font-bold" style="background: var(--c1);">
           Desbloquear panel
@@ -2513,7 +2513,7 @@
     }
 
     /* =========================================================================
-       CREATOR CONTROL PANEL (PIN 1234)
+       CREATOR CONTROL PANEL (PIN 2723)
        ========================================================================= */
     function applyCMS() {
       const cms = getCMS();
@@ -2538,7 +2538,7 @@
 
     function verifyCreatorPin() {
       const pin = document.getElementById('creator-pin-input').value.trim();
-      if (pin === '1234') {
+      if (pin === '2723') {
         const cms = getCMS();
         document.getElementById('cms-edit-title').value = cms.title;
         document.getElementById('cms-edit-badge').value = cms.badge;
