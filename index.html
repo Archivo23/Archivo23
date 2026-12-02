@@ -1613,6 +1613,23 @@
     /* =========================================================================
        PALETTE & ARTWORK PERSONALIZATION
        ========================================================================= */
+function isColorDark(hex) {
+      if (!hex) return false;
+      const clean = hex.replace('#', '').trim();
+      if (clean.length !== 6) return false;
+      const r = parseInt(clean.substring(0, 2), 16) / 255;
+      const g = parseInt(clean.substring(2, 4), 16) / 255;
+      const b = parseInt(clean.substring(4, 6), 16) / 255;
+      const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      return luminance < 0.35;
+    }
+
+    function syncInkWithBg(bgHex) {
+      const dark = isColorDark(bgHex);
+      document.documentElement.style.setProperty('--ink', dark ? '#F7F4EE' : '#23201E');
+      document.documentElement.style.setProperty('--ink-muted', dark ? '#C8C1B8' : '#6E6761');
+    }
+    
     function applyUserPalette() {
       const presetKey = currentUser.themePreset || 'risografia';
       const p = THEME_PRESETS[presetKey] || THEME_PRESETS.risografia;
@@ -1625,8 +1642,7 @@
       document.documentElement.style.setProperty('--bg-base', p.base);
       document.documentElement.style.setProperty('--bg-card', p.card);
       document.documentElement.style.setProperty('--bg-card-solid', p.solid);
-      document.documentElement.style.setProperty('--ink', p.ink);
-      document.documentElement.style.setProperty('--ink-muted', p.muted);
+      syncInkWithBg(p.base);
       document.documentElement.style.setProperty('--c1', c1);
       document.documentElement.style.setProperty('--c2', c2);
       document.documentElement.style.setProperty('--c3', c3);
