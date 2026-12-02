@@ -2705,5 +2705,133 @@
       }
     });
   </script>
+<!-- CONECTOR SUPABASE PARA GRUPOS -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = 'https://uyngsnavmexxjzxaleav.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_VWDkETQT0RhE9WPW2qam8w_3asNi_zy';
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  // Crear grupo compartido en Supabase (código de 6 letras/números)
+  async function sbCrearGrupo(nombreGrupo, creadorNombre = 'Amiga') {
+    const cleanName = (nombreGrupo || '').trim();
+    if (!cleanName) return null;
+    const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+
+    const { data, error } = await sb
+      .from('groups')
+      .insert([{ code, name: cleanName, created_by: creadorNombre }])
+      .select()
+      .single();
+
+    if (error) {
+      console.error('Error al crear grupo en Supabase:', error);
+      alert('No se pudo crear el grupo en Supabase. Revisa que hayas ejecutado el SQL de las tablas.');
+      return null;
+    }
+    return data;
+  }
+
+  // Unirse a un grupo existente por su código en Supabase
+  async function sbUnirseGrupo(codigoGrupo) {
+    const cleanCode = (codigoGrupo || '').trim().toUpperCase();
+    if (!cleanCode) return null;
+
+    const { data, error } = await sb
+      .from('groups')
+      .select('*')
+      .eq('code', cleanCode)
+      .maybeSingle();
+
+    if (error || !data) {
+      alert('No se encontró ningún grupo con ese código.');
+      return null;
+    }
+    return data;
+  }
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = 'https://uyngsnavmexxjzxaleav.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_VWDkETQT0RhE9WPW2qam8w_3asNi_zy';
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  async function sbCrearGrupo(nombreGrupo, creadorNombre = 'Amiga') {
+    const cleanName = (nombreGrupo || '').trim();
+    if (!cleanName) return null;
+    const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+
+    const { data, error } = await sb
+      .from('groups')
+      .insert([{ code, name: cleanName, created_by: creadorNombre }])
+      .select()
+      .single();
+
+    if (error) {
+      console.error('Error al crear grupo en Supabase:', error);
+      alert('No se pudo crear el grupo en Supabase.');
+      return null;
+    }
+    return data;
+  }
+
+  async function sbUnirseGrupo(codigoGrupo) {
+    const cleanCode = (codigoGrupo || '').trim().toUpperCase();
+    if (!cleanCode) return null;
+
+    const { data, error } = await sb
+      .from('groups')
+      .select('*')
+      .eq('code', cleanCode)
+      .maybeSingle();
+
+    if (error || !data) {
+      alert('No se encontró ningún grupo con ese código.');
+      return null;
+    }
+    return data;
+  }
+  // Publicar en el grupo: SOLO texto corto (máx. 280 caracteres) y foto opcional (sin audio)
+  async function sbPublicarEnGrupo(groupCode, authorName, content, imageUrl = null) {
+    const cleanCode = (groupCode || '').trim().toUpperCase();
+    const shortText = (content || '').trim().slice(0, 280);
+    if (!cleanCode || !shortText) return null;
+
+    const { data, error } = await sb
+      .from('group_posts')
+      .insert([{
+        group_code: cleanCode,
+        author_name: authorName || 'Anónima',
+        content: shortText,
+        image_url: imageUrl || null
+      }])
+      .select()
+      .single();
+
+    if (error) {
+      console.error('Error al publicar en grupo:', error);
+      alert('No se pudo enviar la publicación al grupo.');
+      return null;
+    }
+    return data;
+  }
+
+  // Cargar publicaciones de un grupo desde Supabase
+  async function sbCargarPublicaciones(groupCode) {
+    const cleanCode = (groupCode || '').trim().toUpperCase();
+    if (!cleanCode) return [];
+
+    const { data, error } = await sb
+      .from('group_posts')
+      .select('*')
+      .eq('group_code', cleanCode)
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error('Error al cargar publicaciones:', error);
+      return [];
+    }
+    return data || [];
+  }
+</script>
 </body>
 </html>
