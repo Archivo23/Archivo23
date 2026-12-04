@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#F6F3EC" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>ARCHIVO // 23 — Edición Personal</title>
+  <link rel="icon" id="pwa-icon" type="image/svg+xml" href="" />
+  <link rel="apple-touch-icon" id="apple-touch-icon" href="" />
+  <link rel="manifest" id="pwa-manifest" href="" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-paper: #F6F3EC;
+      --bg-card: #FCFBF7;
+      --bg-elevated: #EFECE3;
+      --ink: #1E1E1C;
+      --ink-muted: #66635B;
+      --line: rgba(30, 30, 28, 0.14);
+      --line-strong: rgba(30, 30, 28, 0.28);
+      --accent-1: #9EB384; /* Oliva seco */
+      --accent-2: #E8B4B8; /* Rosa risografía */
+      --accent-3: #F2D388; /* Mantequilla */
+      --accent-4: #A7C4BC; /* Salvia azulado */
+      --shadow-soft: 0 10px 30px -10px rgba(30, 30, 28, 0.08);
+    }
+
+    body.theme-dark {
+      --bg-paper: #161615;
+      --bg-card: #1F1F1D;
+      --bg-elevated: #282825;
+      --ink: #EAE6DF;
+      --ink-muted: #9E9A90;
+      --line: rgba(234, 230, 223, 0.14);
+      --line-strong: rgba(234, 230, 223, 0.28);
+      --shadow-soft: 0 12px 32px -10px rgba(0, 0, 0, 0.45);
+    }
+
+    body.palette-terracotta {
+      --accent-1: #D48C70;
+      --accent-2: #E6B89C;
+      --accent-3: #EAD2AC;
+      --accent-4: #9CAFB7;
+    }
+
+    body.palette-studio {
+      --accent-1: #8FA998;
+      --accent-2: #C9B1BD;
+      --accent-3: #E5D4A1;
+      --accent-4: #9BB1C4;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-paper);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Textura sutil de papel risográfico */
+    .paper-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* Aura difuminada de fondo */
+    .aura-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(75px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.42;
+      transition: background 0.4s ease;
+    }
+    body.theme-dark .aura-orb { opacity: 0.16; }
+
+    .font-serif-ed { font-family: 'Instrument Serif', Georgia, serif; }
+    .font-mono-ed { font-family: 'Space Mono', monospace; }
+
+    /* Tarjeta editorial */
+    .ed-card {
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Borde scalloped sutil */
+    .scallop-divider {
+      height: 12px;
+      width: 100%;
+      background-image: radial-gradient(circle at 10px 0, transparent 7px, var(--line-strong) 7.5px, var(--line-strong) 8.5px, transparent 9px);
+      background-size: 20px 12px;
+      background-repeat: repeat-x;
+      opacity: 0.55;
+    }
+
+    .ed-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: var(--bg-elevated);
+    }
+
+    .ed-input {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-paper);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+    .ed-input:focus { border-color: var(--ink); }
+
+    .ed-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 20px;
+      border-radius: 14px;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: var(--bg-paper);
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .ed-btn:active { transform: scale(0.98); }
+
+    .ed-btn-soft {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-elevated);
+      color: var(--ink);
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .ed-btn-soft:active { transform: scale(0.98); }
+
+    /* Barra de navegación inferior */
+    .bottom-nav {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 520px;
+      background: var(--bg-card);
+      border: 1px solid var(--line-strong);
+      border-radius: 24px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.12);
+      z-index: 50;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px 4px;
+      border-radius: 18px;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-3));
+      color: #1E1E1C;
+      font-weight: 700;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="paper-grain"></div>
+  <div class="aura-orb" style="width: 340px; height: 340px; top: -90px; right: -80px; background: var(--accent-2);"></div>
+  <div class="aura-orb" style="width: 320px; height: 320px; bottom: 40px; left: -100px; background: var(--accent-1);"></div>
+
+  <!-- =========================================================
+       PANTALLA 1: ACCESO PRIVADO (HUELLA / PIN LOCAL)
+       ========================================================= -->
+  <main id="lock-screen" style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; position: relative; z-index: 2;">
+    <div class="ed-card" style="width: 100%; max-width: 420px; padding: 32px 26px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+        <span class="ed-pill">100% Offline</span>
+        <span class="font-mono-ed" style="font-size: 11px; color: var(--ink-muted);">MEMORIA LOCAL</span>
+      </div>
+
+      <!-- Emblema SVG propio -->
+      <div id="brand-emblem" style="width: 68px; height: 68px; margin-bottom: 14px;"></div>
+
+      <h1 class="font-serif-ed" style="font-size: 46px; line-height: 0.95; margin: 0 0 8px 0; font-style: italic;">Archivo // 23</h1>
+      <p id="lock-subtitle" style="font-size: 14px; color: var(--ink-muted); margin: 0 0 22px 0; line-height: 1.5;">
+        Tu cuaderno privado de vida adulta, ciclo y memoria diaria. Todo guardado únicamente en este teléfono.
+      </p>
+
+      <div class="scallop-divider" style="margin-bottom: 20px;"></div>
+
+      <!-- Modo Configuración Inicial (Primera vez) -->
+      <form id="setup-form" class="hidden" style="display: flex; flex-direction: column; gap: 14px;">
+        <div>
+          <label class="font-mono-ed" style="display: block; font-size: 10px; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 6px;">Tu nombre o alias</label>
+          <input type="text" id="setup-name" class="ed-input" placeholder="Ej. Clara" required />
+        </div>
+        <div>
+          <label class="font-mono-ed" style="display: block; font-size: 10px; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 6px;">Crea una contraseña o PIN local</label>
+          <input type="password" id="setup-pass" class="ed-input" placeholder="Mínimo 4 caracteres" minlength="4" required />
+        </div>
+        <label style="display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 14px; background: var(--bg-elevated); font-size: 13px; cursor: pointer;">
+          <input type="checkbox" id="setup-bio-opt" checked style="width: 18px; height: 18px; accent-color: #1E1E1C;" />
+          <span>Activar también entrada con <strong>huella / FaceID</strong> del dispositivo</span>
+        </label>
+        <p id="setup-msg" class="font-mono-ed hidden" style="font-size: 11px; color: #B83256; margin: 0;"></p>
+        <button type="submit" class="ed-btn" style="width: 100%; margin-top: 4px;">Crear mi archivo privado</button>
+      </form>
+
+      <!-- Modo Desbloqueo (Usuario ya creado) -->
+      <div id="unlock-box" class="hidden" style="display: flex; flex-direction: column; gap: 14px;">
+        <button type="button" id="btn-biometric-login" class="ed-btn" style="width: 100%; background: linear-gradient(135deg, var(--accent-1), var(--accent-3)); color: #1E1E1C; border-color: var(--ink);">
+          <span id="icon-fingerprint" style="width: 18px; height: 18px; display: inline-flex;"></span>
+          Entrar con Huella / FaceID
+        </button>
+
+        <form id="unlock-form" style="display: flex; flex-direction: column; gap: 10px;">
+          <label class="font-mono-ed" style="font-size: 10px; text-transform: uppercase; color: var(--ink-muted);">O entra con tu contraseña local</label>
+          <div style="display: flex; gap: 8px;">
+            <input type="password" id="unlock-pass" class="ed-input" placeholder="••••••••" required />
+            <button type="submit" class="ed-btn-soft">Abrir</button>
+          </div>
+        </form>
+        <p id="unlock-error" class="font-mono-ed hidden" style="font-size: 11px; color: #B83256; margin: 0;"></p>
+      </div>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       PANTALLA 2: APLICACIÓN PRINCIPAL (ESQUELETO PASO 1)
+       ========================================================= -->
+  <div id="app-shell" class="hidden" style="max-width: 680px; margin: 0 auto; padding: 20px 18px 110px 18px; position: relative; z-index: 2;">
+    
+    <!-- Cabecera Editorial -->
+    <header style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 22px;">
+      <div>
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+          <span class="ed-pill" id="header-date-pill">HOY</span>
+          <span class="font-mono-ed" style="font-size: 10px; color: var(--ink-muted);" id="db-status-label">DB LOCAL LISTA</span>
+        </div>
+        <h2 class="font-serif-ed" style="font-size: 36px; line-height: 1; margin: 0;">Hola, <span id="user-display-name" style="font-style: italic;">Archivo</span></h2>
+      </div>
+
+      <div style="display: flex;
